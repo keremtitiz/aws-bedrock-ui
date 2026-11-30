@@ -1,0 +1,56 @@
+name: aws-bedrock
+
+services:
+  # ---- v1: Python (FastAPI)
+  aws-bedrock-backend:
+    build: ./aws-bedrock-backend
+    image: aws-bedrock-backend:latest
+    container_name: aws-bedrock-backend
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/bedrock.db
+      SSL_CERTFILE: /certs/server.crt
+      SSL_KEYFILE: /certs/server.key
+      SSL_CA_FILE: /certs/ca.crt
+    ports:
+      # https://localhost:8080 — varsayılan olarak yalnızca bu makineden erişilebilir.
+      # Ağdaki diğer cihazlardan erişim: .env içinde APP_BIND=0.0.0.0 ve sertifikaya o ad/IP eklenmeli (bkz. README > TLS).
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8080}:8000"
+    volumes:
+      - aws-bedrock-data:/data
+      # TLS: ./scripts/generate-certs.sh ile üretilir. CA özel anahtarı (ca.key) bağlanmaz.
+      - ./certs/server.crt:/certs/server.crt:ro
+      - ./certs/server.key:/certs/server.key:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+      # ~/.aws profili kullanmak isterseniz açın ve .env içinde AWS_PROFILE ayarlayın:
+      # - ~/.aws:/home/appuser/.aws:ro
+
+  # ---- v2: PHP (Apache + AWS SDK for PHP)
+  # Aynı API ve arayüz; aynı veri volume'ünü kullandığı için geçmiş ve oturumlar ortaktır.
+  aws-bedrock-backend-php:
+    build:
+      context: .
+      dockerfile: aws-bedrock-backend-php/Dockerfile
+    image: aws-bedrock-backend-php:latest
+    container_name: aws-bedrock-backend-php
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DB_PATH: /data/bedrock.db
+    ports:
+      # https://localhost:8081
+      - "${APP_BIND:-127.0.0.1}:${APP_PHP_PORT:-8081}:443"
+    volumes:
+      - aws-bedrock-data:/data
+      # TLS: ./scripts/generate-certs.sh ile üretilir. CA özel anahtarı (ca.key) bağlanmaz.
+      - ./certs/server.crt:/certs/server.crt:ro
+      - ./certs/server.key:/certs/server.key:ro
+      - ./certs/ca.crt:/certs/ca.crt:ro
+      # ~/.aws profili için:
+      # - ~/.aws:/var/www/.aws:ro
+
+volumes:
+  aws-bedrock-data:
+    # Sabit ad: proje/klasör adı değişse de veri aynı volume'de kalır
+    name: aws-bedrock-data

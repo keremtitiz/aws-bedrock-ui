@@ -1,0 +1,10 @@
+# Kökten build alan imajlar (aws-bedrock-backend-php) için: gizli bilgiler ve gereksiz dosyalar imaja/context'e girmesin
+.env
+.env.*
+!.env.example
+.git
+**/__pycache__
+**/*.pyc
+aws-bedrock-backend-php/vendor
+data
+certs

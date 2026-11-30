@@ -1,0 +1,8 @@
+.env
+__pycache__/
+*.pyc
+data/
+certs/
+
+# macOS / editör
+.DS_Store

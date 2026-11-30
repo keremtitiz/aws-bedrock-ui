@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Giriş · aws-bedrock</title>
+  <link rel="stylesheet" href="/static/style.css?v=4" />
+  <script src="/static/login.js?v=4" defer></script>
+</head>
+<body class="login-page">
+  <form id="loginForm" class="login-box" autocomplete="on">
+    <h1>aws-bedrock</h1>
+    <label>Kullanıcı adı
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus />
+    </label>
+    <label>Şifre
+      <input id="password" name="password" type="password" autocomplete="current-password" required />
+    </label>
+    <div id="loginError" class="login-error" hidden></div>
+    <button id="loginBtn" class="primary" type="submit">Giriş yap</button>
+  </form>
+</body>
+</html>
