@@ -192,6 +192,19 @@ final class Auth
         return $supplied !== '' && hash_equals($key, $supplied);
     }
 
+    /**
+     * Maliyet kaydı için oturum kimliği: token hash'inin ilk 16 hanesi | 'api-key' | null.
+     * Hash öneki çerezin kendisi değildir; kimlik doğrulamada kullanılamaz.
+     */
+    public static function sessionRef(): ?string
+    {
+        $token = $_COOKIE[self::COOKIE] ?? null;
+        if (is_string($token) && $token !== '' && self::sessionUser()) {
+            return substr(self::tokenHash($token), 0, 16);
+        }
+        return self::apiKeyOk() ? 'api-key' : null;
+    }
+
     public static function currentIdentity(): ?string
     {
         return self::sessionUser() ?? (self::apiKeyOk() ? 'api-key' : null);

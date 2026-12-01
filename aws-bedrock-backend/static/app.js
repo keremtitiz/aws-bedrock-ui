@@ -321,6 +321,10 @@ window.addEventListener("DOMContentLoaded", () => {
   };
   api("/api/auth/me").then((u) => ($("whoami").textContent = u.username)).catch(() => {});
 
-  loadModels();
+  loadModels().then(() => {
+    // Maliyet sayfasından gelen bağlantı: /?c=<konuşma id>
+    const c = new URLSearchParams(location.search).get("c");
+    if (c) { history.replaceState(null, "", "/"); openConversation(c).catch((e) => showError("Konuşma açılamadı: " + e.message)); }
+  });
   loadConversations();
 });

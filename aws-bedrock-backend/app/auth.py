@@ -146,6 +146,19 @@ def current_identity(request: Request) -> str | None:
     return None
 
 
+def session_ref(request: Request) -> str | None:
+    """Maliyet kaydı için oturum kimliği: token hash'inin ilk 16 hanesi | 'api-key' | None.
+
+    Hash öneki çerezin kendisi değildir; kimlik doğrulamada kullanılamaz.
+    """
+    token = request.cookies.get(SESSION_COOKIE)
+    if token and session_user(request):
+        return _token_hash(token)[:16]
+    if _api_key_ok(request):
+        return "api-key"
+    return None
+
+
 def require_auth(request: Request) -> str:
     """FastAPI bağımlılığı: oturum çerezi veya API anahtarı zorunlu."""
     ident = current_identity(request)

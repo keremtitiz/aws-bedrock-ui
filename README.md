@@ -40,6 +40,7 @@ aws-bedrock-backend-php/
 ├── src/Auth.php          # giriş, oturum, API anahtarı, hatalı deneme kilidi
 ├── src/Bedrock.php       # Converse / ConverseStream
 ├── src/Db.php            # SQLite (v1 ile aynı şema)
+├── src/Costs.php         # maliyet raporu (v1'deki app/costs.py ile aynı hesap)
 ├── src/Http.php, Log.php
 ├── resources/openapi.json, docs.html   # /docs (Swagger UI)
 └── bin/hash-password.php
@@ -119,6 +120,39 @@ Sağlık kontrolleri de container içinde HTTPS ile ve sertifikayı CA'ya karş�
 * Bazı yeni modeller doğrudan model ID ile değil, **inference profile** ile çağrılır
   (ör. `us.anthropic.claude-...`). Listede "(profil)" etiketiyle görünürler. Hata alırsanız modelin profil sürümünü seçin.
 
+## Maliyet sayfası
+
+`/costs` (kenar çubuğunda **💲 Maliyet**) bu uygulamadan yapılan Bedrock çağrılarının **tahmini** maliyetini gösterir:
+
+* **Özet:** toplam maliyet (isteğe bağlı USD→TL kuru ile), sorgu sayısı, giriş/çıkış token, fiyatı bilinmeyen sorgular
+* **Günlük maliyet grafiği** (UTC günleri; AWS faturası da UTC ile çalışır) ve tablo görünümü
+* **Oturumlar:** her giriş ayrı satır (başlangıç, kullanıcı, IP, tarayıcı, token, maliyet); API anahtarıyla yapılan istekler ayrı satırda
+* **Konuşmalar** ve **modeller**; model satırından fiyat elle girilebilir / AWS fiyatına dönülebilir
+* Tarih aralığı: bugün, son 7 / 30 gün, bu ay, tümü
+
+Maliyet = `giriş_token / 1M × giriş_fiyatı + çıkış_token / 1M × çıkış_fiyatı`. Her Bedrock çağrısı `usage_log` tablosuna yazılır;
+**konuşma silinse de maliyet kaydı kalır** (tabloda "silinmiş konuşma" olarak görünür).
+
+### Fiyatlar
+
+Fiyatlar [pricing/bedrock-prices.json](pricing/bedrock-prices.json) dosyasındadır; AWS'nin herkese açık **Price List API**'sinden
+(`AmazonBedrock`, `AmazonBedrockFoundationModels`, `AmazonBedrockService`) alınıp hesaptaki model ID'leriyle eşlenir:
+
+* Standart on-demand metin token fiyatları kullanılır (batch, önbellek, priority/flex, uzun bağlam hariç).
+* `global.` profilleri global fiyatı, diğerleri (`us.`, `eu.`, öneksiz) bölgesel fiyatı kullanır
+  (ör. Claude'da bölgesel fiyat globalden %10 yüksek).
+* AWS listesinde fiyatı bulunmayan modeller (görsel/embedding modelleri, listede henüz olmayan sürümler) "Fiyat yok" olarak
+  işaretlenir; arayüzden elle fiyat girilebilir. Elle girilen fiyat AWS fiyatının önüne geçer.
+
+Fiyatları güncellemek için (bölge `AWS_REGION`'dan alınır; dosya iki sürüm tarafından da okunur):
+
+```bash
+docker compose exec aws-bedrock-backend python -m app.prices update
+```
+
+> Bu bir **tahmindir**: vergi, kur farkı, önbellek/batch indirimleri ve bu uygulama dışındaki kullanım dahil değildir.
+> Kesin tutar için AWS Billing / Cost Explorer'a bakın.
+
 ## Veri
 
 Geçmiş `aws-bedrock-data` adlı Docker volume'ünde (`/data/bedrock.db`) tutulur; konteyner silinse de kalır.
@@ -153,6 +187,9 @@ docker compose down -v     # veriyi de siler
 | PATCH | `/api/conversations/{id}` | Başlık / model / sistem talimatı güncelle |
 | DELETE | `/api/conversations/{id}` | Konuşmayı sil |
 | GET | `/api/history` | Atılan tüm sorguların düz listesi (`?q=` ile arama) |
+| GET | `/api/costs` | Tahmini maliyet: toplam, gün, model, konuşma, oturum (`?from=&to=` Unix zaman damgası) |
+| GET | `/api/prices` | Fiyat listesi (USD / 1M token) ve elle girilen fiyatlar |
+| POST | `/api/prices` | Fiyatı elle gir: `{"model_id", "input_per_mtok", "output_per_mtok"}`; ikisi `null` ise siler |
 
 ### Örnekler
 

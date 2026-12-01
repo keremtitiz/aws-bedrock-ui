@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Stre
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import auth, bedrock, db
+from . import auth, bedrock, costs, db
 
 log = logging.getLogger("uvicorn.error")
 DEFAULT_MAX_TOKENS = int(os.getenv("DEFAULT_MAX_TOKENS", "4096"))
@@ -153,8 +153,9 @@ def logout(request: Request, response: Response):
 
 
 @app.get("/api/auth/me", tags=["auth"])
-def me(identity: str = Depends(require_auth)):
-    return {"username": identity}
+def me(request: Request, identity: str = Depends(require_auth)):
+    # session_id: maliyet sayfasında "bu oturum"u işaretlemek için (çerez değil, hash öneki)
+    return {"username": identity, "session_id": auth.session_ref(request)}
 
 
 @app.get("/api/models", dependencies=[Depends(require_auth)])
@@ -200,8 +201,43 @@ def history(q: str | None = None, limit: int = Query(500, le=5000)):
     return db.list_queries(q=q, limit=limit)
 
 
+# ---------------------------------------------------------------- maliyet
+class PriceUpdate(BaseModel):
+    model_id: str = Field(..., min_length=1, max_length=300)
+    input_per_mtok: float | None = Field(None, ge=0, le=100_000, description="USD / 1M giriş token; null ise elle girilen fiyat silinir")
+    output_per_mtok: float | None = Field(None, ge=0, le=100_000, description="USD / 1M çıkış token")
+
+
+@app.get("/api/costs", tags=["costs"], dependencies=[Depends(require_auth)])
+def cost_report(
+    start: float | None = Query(None, alias="from", description="Başlangıç (Unix zaman damgası, saniye)"),
+    end: float | None = Query(None, alias="to", description="Bitiş (hariç, Unix zaman damgası)"),
+):
+    """Tahmini Bedrock maliyeti: toplam, gün (UTC), model, konuşma ve giriş oturumu bazında."""
+    return costs.report(start, end)
+
+
+@app.get("/api/prices", tags=["costs"], dependencies=[Depends(require_auth)])
+def price_list():
+    """AWS fiyat listesinden eşlenen fiyatlar ve elle girilenler (USD / 1M token)."""
+    return costs.price_table()
+
+
+@app.post("/api/prices", tags=["costs"], dependencies=[Depends(require_auth)])
+def price_update(body: PriceUpdate):
+    """Bir model için fiyatı elle girer; iki fiyat da null ise elle girilen fiyatı siler (AWS fiyatına döner)."""
+    if body.input_per_mtok is None and body.output_per_mtok is None:
+        db.delete_price_override(body.model_id)
+        return {"model_id": body.model_id, "override": None}
+    if body.input_per_mtok is None or body.output_per_mtok is None:
+        raise HTTPException(422, "Giriş ve çıkış fiyatı birlikte verilmeli.")
+    db.set_price_override(body.model_id, body.input_per_mtok, body.output_per_mtok)
+    return {"model_id": body.model_id, "override": costs.price_table()["overrides"][body.model_id]}
+
+
 @app.post("/api/chat", dependencies=[Depends(require_auth)])
-def chat(body: ChatRequest):
+def chat(body: ChatRequest, request: Request):
+    session_ref = auth.session_ref(request)
     # Konuşmayı bul veya oluştur
     if body.conversation_id:
         conv = db.get_conversation(body.conversation_id)
@@ -245,6 +281,7 @@ def chat(body: ChatRequest):
             "assistant",
             result["text"],
             model_id=body.model_id,
+            auth_session=session_ref,
             input_tokens=result["input_tokens"],
             output_tokens=result["output_tokens"],
             latency_ms=latency,
@@ -295,6 +332,7 @@ def chat(body: ChatRequest):
             "assistant",
             "".join(text_parts),
             model_id=body.model_id,
+            auth_session=session_ref,
             input_tokens=usage.get("input_tokens"),
             output_tokens=usage.get("output_tokens"),
             latency_ms=latency,
@@ -333,6 +371,13 @@ def index(request: Request):
     if not auth.session_user(request):
         return _login_redirect("/")
     return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-store"})
+
+
+@app.get("/costs", include_in_schema=False)
+def costs_page(request: Request):
+    if not auth.session_user(request):
+        return _login_redirect("/costs")
+    return FileResponse(STATIC_DIR / "costs.html", headers={"Cache-Control": "no-store"})
 
 
 @app.get("/login", include_in_schema=False)

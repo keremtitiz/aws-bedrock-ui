@@ -21,6 +21,7 @@ Http::securityHeaders($path);
 $routes = [
     ['GET', '#^/$#', [Api::class, 'index']],
     ['GET', '#^/login$#', [Api::class, 'loginPage']],
+    ['GET', '#^/costs$#', [Api::class, 'costsPage']],
     ['GET', '#^/docs$#', [Api::class, 'docs']],
     ['GET', '#^/openapi\.json$#', [Api::class, 'openapi']],
     ['GET', '#^/api/health$#', [Api::class, 'health']],
@@ -35,6 +36,9 @@ $routes = [
     ['DELETE', '#^/api/conversations/([A-Za-z0-9_-]+)$#', [Api::class, 'deleteConversation']],
     ['GET', '#^/api/history$#', [Api::class, 'history']],
     ['POST', '#^/api/chat$#', [Api::class, 'chat']],
+    ['GET', '#^/api/costs$#', [Api::class, 'costs']],
+    ['GET', '#^/api/prices$#', [Api::class, 'prices']],
+    ['POST', '#^/api/prices$#', [Api::class, 'updatePrice']],
 ];
 
 try {

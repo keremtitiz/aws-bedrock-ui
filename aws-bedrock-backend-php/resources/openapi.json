@@ -5,166 +5,1169 @@
     "version": "2.0.0",
     "description": "Amazon Bedrock modellerine sorgu atma ve sorgu geçmişini yönetme API'si.\n\nKimlik doğrulama: `/api/auth/login` ile alınan oturum çerezi **veya** `X-API-Key` başlığı (`APP_API_KEY` tanımlıysa)."
   },
-  "security": [{ "cookieAuth": [] }, { "apiKey": [] }, { "bearer": [] }],
+  "security": [
+    {
+      "cookieAuth": []
+    },
+    {
+      "apiKey": []
+    },
+    {
+      "bearer": []
+    }
+  ],
   "tags": [
-    { "name": "auth", "description": "Giriş / çıkış" },
-    { "name": "chat", "description": "Model sorguları" },
-    { "name": "history", "description": "Konuşma ve sorgu geçmişi" }
+    {
+      "name": "auth",
+      "description": "Giriş / çıkış"
+    },
+    {
+      "name": "chat",
+      "description": "Model sorguları"
+    },
+    {
+      "name": "history",
+      "description": "Konuşma ve sorgu geçmişi"
+    },
+    {
+      "name": "costs",
+      "description": "Tahmini Bedrock maliyeti ve fiyatlar"
+    }
   ],
   "paths": {
     "/api/auth/login": {
       "post": {
-        "tags": ["auth"], "summary": "Giriş", "security": [],
+        "tags": [
+          "auth"
+        ],
+        "summary": "Giriş",
+        "security": [],
         "description": "Kullanıcı adı/şifre ile giriş; başarılıysa HttpOnly oturum çerezi döner.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginRequest" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Başarılı", "content": { "application/json": { "schema": { "type": "object", "properties": { "username": { "type": "string" }, "expires_in": { "type": "integer" } } } } } },
-          "401": { "$ref": "#/components/responses/Error" },
-          "429": { "$ref": "#/components/responses/Error" },
-          "503": { "$ref": "#/components/responses/Error" }
+          "200": {
+            "description": "Başarılı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "username": {
+                      "type": "string"
+                    },
+                    "expires_in": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error"
+          }
         }
       }
     },
     "/api/auth/logout": {
-      "post": { "tags": ["auth"], "summary": "Çıkış", "security": [], "responses": { "200": { "description": "Oturum kapatıldı" } } }
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Çıkış",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Oturum kapatıldı"
+          }
+        }
+      }
     },
     "/api/auth/me": {
-      "get": { "tags": ["auth"], "summary": "Oturumdaki kullanıcı", "responses": { "200": { "description": "Kullanıcı", "content": { "application/json": { "schema": { "type": "object", "properties": { "username": { "type": "string" } } } } } }, "401": { "$ref": "#/components/responses/Error" } } }
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Oturumdaki kullanıcı",
+        "responses": {
+          "200": {
+            "description": "Kullanıcı",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "username": {
+                      "type": "string"
+                    },
+                    "session_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Maliyet kayıtlarındaki oturum kimliği (token hash öneki) | 'api-key'"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     },
     "/api/models": {
       "get": {
-        "tags": ["chat"], "summary": "Kullanılabilir modeller ve inference profilleri",
-        "parameters": [{ "name": "refresh", "in": "query", "schema": { "type": "boolean", "default": false } }],
-        "responses": { "200": { "description": "Model listesi", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ModelList" } } } }, "401": { "$ref": "#/components/responses/Error" } }
+        "tags": [
+          "chat"
+        ],
+        "summary": "Kullanılabilir modeller ve inference profilleri",
+        "parameters": [
+          {
+            "name": "refresh",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Model listesi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelList"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       }
     },
     "/api/chat": {
       "post": {
-        "tags": ["chat"], "summary": "Sorgu gönder",
+        "tags": [
+          "chat"
+        ],
+        "summary": "Sorgu gönder",
         "description": "Yeni konuşma başlatır veya `conversation_id` ile devam eder. `stream: true` ise yanıt Server-Sent Events (`text/event-stream`) olarak akar; olay tipleri: `meta`, `delta`, `reasoning`, `done`, `error`.",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChatRequest" } } } },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatRequest"
+              }
+            }
+          }
+        },
         "responses": {
-          "200": { "description": "Yanıt", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ChatResponse" } }, "text/event-stream": { "schema": { "type": "string" } } } },
-          "401": { "$ref": "#/components/responses/Error" },
-          "404": { "$ref": "#/components/responses/Error" },
-          "422": { "$ref": "#/components/responses/Error" },
-          "502": { "description": "Bedrock hatası", "content": { "application/json": { "schema": { "type": "object", "properties": { "conversation_id": { "type": "string" }, "error": { "type": "string" } } } } } }
+          "200": {
+            "description": "Yanıt",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatResponse"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          },
+          "502": {
+            "description": "Bedrock hatası",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "conversation_id": {
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/conversations": {
       "get": {
-        "tags": ["history"], "summary": "Konuşma listesi",
-        "parameters": [
-          { "name": "q", "in": "query", "description": "Başlık veya mesaj içinde ara", "schema": { "type": "string" } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 200, "maximum": 1000 } }
+        "tags": [
+          "history"
         ],
-        "responses": { "200": { "description": "Konuşmalar", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Conversation" } } } } }, "401": { "$ref": "#/components/responses/Error" } }
+        "summary": "Konuşma listesi",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Başlık veya mesaj içinde ara",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 200,
+              "maximum": 1000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Konuşmalar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Conversation"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       },
       "post": {
-        "tags": ["history"], "summary": "Boş konuşma oluştur",
-        "requestBody": { "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConversationUpdate" } } } },
-        "responses": { "201": { "description": "Oluşturuldu", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Conversation" } } } }, "401": { "$ref": "#/components/responses/Error" } }
+        "tags": [
+          "history"
+        ],
+        "summary": "Boş konuşma oluştur",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Oluşturuldu",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       }
     },
     "/api/conversations/{id}": {
-      "parameters": [{ "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }],
-      "get": { "tags": ["history"], "summary": "Konuşma ve tüm mesajları", "responses": { "200": { "description": "Konuşma", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConversationDetail" } } } }, "404": { "$ref": "#/components/responses/Error" } } },
-      "patch": {
-        "tags": ["history"], "summary": "Başlık / model / sistem talimatı güncelle",
-        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ConversationUpdate" } } } },
-        "responses": { "200": { "description": "Güncellendi", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Conversation" } } } }, "404": { "$ref": "#/components/responses/Error" } }
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Konuşma ve tüm mesajları",
+        "responses": {
+          "200": {
+            "description": "Konuşma",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       },
-      "delete": { "tags": ["history"], "summary": "Konuşmayı sil", "responses": { "200": { "description": "Silindi", "content": { "application/json": { "schema": { "type": "object", "properties": { "deleted": { "type": "string" } } } } } }, "404": { "$ref": "#/components/responses/Error" } } }
+      "patch": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Başlık / model / sistem talimatı güncelle",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Güncellendi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Conversation"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "history"
+        ],
+        "summary": "Konuşmayı sil",
+        "responses": {
+          "200": {
+            "description": "Silindi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
     },
     "/api/history": {
       "get": {
-        "tags": ["history"], "summary": "Atılan tüm sorguların düz listesi (en yeni önce)",
-        "parameters": [
-          { "name": "q", "in": "query", "schema": { "type": "string" } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 500, "maximum": 5000 } }
+        "tags": [
+          "history"
         ],
-        "responses": { "200": { "description": "Sorgular", "content": { "application/json": { "schema": { "type": "array", "items": { "$ref": "#/components/schemas/Query" } } } } }, "401": { "$ref": "#/components/responses/Error" } }
+        "summary": "Atılan tüm sorguların düz listesi (en yeni önce)",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 500,
+              "maximum": 5000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sorgular",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Query"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/costs": {
+      "get": {
+        "tags": [
+          "costs"
+        ],
+        "summary": "Tahmini Bedrock maliyeti",
+        "description": "Toplam, gün (UTC), model, konuşma ve giriş oturumu bazında token ve maliyet (USD). Konuşma silinse de maliyeti kayıtlarda kalır.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "description": "Başlangıç (Unix zaman damgası, saniye)",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "description": "Bitiş (hariç, Unix zaman damgası)",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rapor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostReport"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      }
+    },
+    "/api/prices": {
+      "get": {
+        "tags": [
+          "costs"
+        ],
+        "summary": "Fiyat listesi (USD / 1M token)",
+        "description": "AWS Price List API'den eşlenen fiyatlar, eşleşmeyen modeller ve elle girilen fiyatlar.",
+        "responses": {
+          "200": {
+            "description": "Fiyatlar"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "costs"
+        ],
+        "summary": "Fiyatı elle gir / sil",
+        "description": "İki fiyat da null ise elle girilen fiyat silinir ve AWS fiyatına dönülür.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "model_id"
+                ],
+                "properties": {
+                  "model_id": {
+                    "type": "string"
+                  },
+                  "input_per_mtok": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  },
+                  "output_per_mtok": {
+                    "type": [
+                      "number",
+                      "null"
+                    ],
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kaydedildi"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error"
+          },
+          "422": {
+            "$ref": "#/components/responses/Error"
+          }
+        }
       }
     }
   },
   "components": {
     "securitySchemes": {
-      "cookieAuth": { "type": "apiKey", "in": "cookie", "name": "bc_session" },
-      "apiKey": { "type": "apiKey", "in": "header", "name": "X-API-Key" },
-      "bearer": { "type": "http", "scheme": "bearer" }
+      "cookieAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "bc_session"
+      },
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
     },
     "responses": {
-      "Error": { "description": "Hata", "content": { "application/json": { "schema": { "type": "object", "properties": { "detail": { "type": "string" } } } } } }
+      "Error": {
+        "description": "Hata",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
     },
     "schemas": {
       "LoginRequest": {
-        "type": "object", "required": ["username", "password"],
-        "properties": { "username": { "type": "string", "maxLength": 200 }, "password": { "type": "string", "maxLength": 1000 } }
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        }
       },
       "ChatRequest": {
-        "type": "object", "required": ["message", "model_id"],
+        "type": "object",
+        "required": [
+          "message",
+          "model_id"
+        ],
         "properties": {
-          "message": { "type": "string", "minLength": 1, "description": "Kullanıcı sorgusu" },
-          "model_id": { "type": "string", "description": "Bedrock model ID veya inference profile ID", "examples": ["us.amazon.nova-lite-v1:0"] },
-          "conversation_id": { "type": ["string", "null"], "description": "Var olan konuşmaya devam etmek için" },
-          "system": { "type": ["string", "null"], "description": "Sistem talimatı (konuşmaya kaydedilir)" },
-          "max_tokens": { "type": ["integer", "null"], "minimum": 1, "maximum": 200000 },
-          "temperature": { "type": ["number", "null"], "minimum": 0, "maximum": 2 },
-          "top_p": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
-          "use_history": { "type": "boolean", "default": true, "description": "Konuşmanın önceki mesajlarını bağlam olarak gönder" },
-          "stream": { "type": "boolean", "default": false, "description": "true ise Server-Sent Events ile akış yapar" }
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Kullanıcı sorgusu"
+          },
+          "model_id": {
+            "type": "string",
+            "description": "Bedrock model ID veya inference profile ID",
+            "examples": [
+              "us.amazon.nova-lite-v1:0"
+            ]
+          },
+          "conversation_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Var olan konuşmaya devam etmek için"
+          },
+          "system": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Sistem talimatı (konuşmaya kaydedilir)"
+          },
+          "max_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 200000
+          },
+          "temperature": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 2
+          },
+          "top_p": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "use_history": {
+            "type": "boolean",
+            "default": true,
+            "description": "Konuşmanın önceki mesajlarını bağlam olarak gönder"
+          },
+          "stream": {
+            "type": "boolean",
+            "default": false,
+            "description": "true ise Server-Sent Events ile akış yapar"
+          }
         }
       },
       "ChatResponse": {
         "type": "object",
         "properties": {
-          "conversation_id": { "type": "string" }, "message_id": { "type": "integer" }, "model_id": { "type": "string" },
-          "answer": { "type": "string" }, "reasoning": { "type": ["string", "null"] }, "stop_reason": { "type": ["string", "null"] },
-          "usage": { "type": "object", "properties": { "input_tokens": { "type": ["integer", "null"] }, "output_tokens": { "type": ["integer", "null"] } } },
-          "latency_ms": { "type": "integer" }
+          "conversation_id": {
+            "type": "string"
+          },
+          "message_id": {
+            "type": "integer"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "answer": {
+            "type": "string"
+          },
+          "reasoning": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stop_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "input_tokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "output_tokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          },
+          "latency_ms": {
+            "type": "integer"
+          }
         }
       },
       "Model": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "name": { "type": "string" }, "provider": { "type": "string" },
-          "type": { "type": "string", "enum": ["foundation-model", "inference-profile", "custom"] }, "streaming": { "type": "boolean" }
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "foundation-model",
+              "inference-profile",
+              "custom"
+            ]
+          },
+          "streaming": {
+            "type": "boolean"
+          }
         }
       },
       "ModelList": {
         "type": "object",
-        "properties": { "region": { "type": "string" }, "models": { "type": "array", "items": { "$ref": "#/components/schemas/Model" } }, "errors": { "type": "array", "items": { "type": "string" } } }
+        "properties": {
+          "region": {
+            "type": "string"
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Model"
+            }
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
       },
       "Conversation": {
         "type": "object",
         "properties": {
-          "id": { "type": "string" }, "title": { "type": "string" }, "model_id": { "type": ["string", "null"] },
-          "system_prompt": { "type": ["string", "null"] }, "created_at": { "type": "number" }, "updated_at": { "type": "number" },
-          "message_count": { "type": "integer" }
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "system_prompt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "number"
+          },
+          "updated_at": {
+            "type": "number"
+          },
+          "message_count": {
+            "type": "integer"
+          }
         }
       },
       "ConversationUpdate": {
         "type": "object",
-        "properties": { "title": { "type": "string" }, "model_id": { "type": "string" }, "system_prompt": { "type": "string" } }
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": "string"
+          },
+          "system_prompt": {
+            "type": "string"
+          }
+        }
       },
       "Message": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" }, "conversation_id": { "type": "string" },
-          "role": { "type": "string", "enum": ["user", "assistant", "error"] }, "content": { "type": "string" },
-          "model_id": { "type": ["string", "null"] }, "input_tokens": { "type": ["integer", "null"] }, "output_tokens": { "type": ["integer", "null"] },
-          "latency_ms": { "type": ["integer", "null"] }, "stop_reason": { "type": ["string", "null"] }, "created_at": { "type": "number" }
+          "id": {
+            "type": "integer"
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant",
+              "error"
+            ]
+          },
+          "content": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "input_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "output_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "latency_ms": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "stop_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "number"
+          }
         }
       },
       "ConversationDetail": {
-        "allOf": [{ "$ref": "#/components/schemas/Conversation" }, { "type": "object", "properties": { "messages": { "type": "array", "items": { "$ref": "#/components/schemas/Message" } } } }]
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Conversation"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "messages": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Message"
+                }
+              }
+            }
+          }
+        ]
       },
       "Query": {
         "type": "object",
         "properties": {
-          "id": { "type": "integer" }, "conversation_id": { "type": "string" }, "title": { "type": "string" },
-          "content": { "type": "string" }, "model_id": { "type": ["string", "null"] }, "created_at": { "type": "number" }
+          "id": {
+            "type": "integer"
+          },
+          "conversation_id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "model_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "number"
+          }
+        }
+      },
+      "CostReport": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "const": "USD"
+          },
+          "range": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          },
+          "prices": {
+            "type": "object",
+            "properties": {
+              "region": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "generated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "requests": {
+                "type": "integer"
+              },
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              },
+              "cost": {
+                "type": "number",
+                "description": "USD"
+              },
+              "unpriced_requests": {
+                "type": "integer"
+              },
+              "unpriced_models": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "by_day": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD (UTC)"
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                },
+                "cost": {
+                  "type": "number",
+                  "description": "USD"
+                }
+              }
+            }
+          },
+          "by_model": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "model_id": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "input_per_mtok": {
+                      "type": "number"
+                    },
+                    "output_per_mtok": {
+                      "type": "number"
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "aws",
+                        "manual"
+                      ]
+                    }
+                  }
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                },
+                "cost": {
+                  "type": "number",
+                  "description": "USD"
+                }
+              }
+            }
+          },
+          "by_conversation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "deleted": {
+                  "type": "boolean"
+                },
+                "models": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "first_at": {
+                  "type": "number"
+                },
+                "last_at": {
+                  "type": "number"
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                },
+                "cost": {
+                  "type": "number",
+                  "description": "USD"
+                }
+              }
+            }
+          },
+          "by_session": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "login",
+                    "api-key",
+                    "unknown"
+                  ]
+                },
+                "username": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "ip": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "user_agent": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "started_at": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "first_at": {
+                  "type": "number"
+                },
+                "last_at": {
+                  "type": "number"
+                },
+                "requests": {
+                  "type": "integer"
+                },
+                "input_tokens": {
+                  "type": "integer"
+                },
+                "output_tokens": {
+                  "type": "integer"
+                },
+                "cost": {
+                  "type": "number",
+                  "description": "USD"
+                }
+              }
+            }
+          }
         }
       }
     }

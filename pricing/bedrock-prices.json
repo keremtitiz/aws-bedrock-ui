@@ -1,0 +1,875 @@
+{
+ "region": "us-east-1",
+ "currency": "USD",
+ "unit": "USD / 1M token",
+ "generated_at": "2026-12-01T07:11:13Z",
+ "source": "AWS Price List API: AmazonBedrock, AmazonBedrockFoundationModels, AmazonBedrockService",
+ "note": "Standart on-demand metin token fiyatları. 'global.' profilleri global fiyatı, diğerleri bölgesel fiyatı kullanır.",
+ "models": {
+  "amazon.nova-2-5-sonic": {
+   "name": "Nova 2.5 Sonic",
+   "input_per_mtok": 0.33,
+   "output_per_mtok": 2.75,
+   "scope": "regional",
+   "match": "name"
+  },
+  "amazon.nova-2-sonic-v1:0": {
+   "name": "Nova Sonic 2.0",
+   "input_per_mtok": 0.33,
+   "output_per_mtok": 2.75,
+   "scope": "regional",
+   "match": "name"
+  },
+  "amazon.nova-lite-v1:0": {
+   "name": "Nova Lite",
+   "input_per_mtok": 0.06,
+   "output_per_mtok": 0.24,
+   "scope": "regional",
+   "match": "name"
+  },
+  "amazon.nova-micro-v1:0": {
+   "name": "Nova Micro",
+   "input_per_mtok": 0.035,
+   "output_per_mtok": 0.14,
+   "scope": "regional",
+   "match": "name"
+  },
+  "amazon.nova-pro-v1:0": {
+   "name": "Nova Pro",
+   "input_per_mtok": 0.8,
+   "output_per_mtok": 3.2,
+   "scope": "regional",
+   "match": "name"
+  },
+  "deepseek.v3.2": {
+   "name": "DeepSeek v3.2",
+   "input_per_mtok": 0.62,
+   "output_per_mtok": 1.85,
+   "scope": "regional",
+   "match": "id"
+  },
+  "global.amazon.nova-2-lite-v1:0": {
+   "name": "Nova 2.0 Lite",
+   "input_per_mtok": 0.3,
+   "output_per_mtok": 2.5,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-fable-5": {
+   "name": "Claude Fable 5",
+   "input_per_mtok": 10.0,
+   "output_per_mtok": 50.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-fable-5-1": {
+   "name": "Claude Fable 5.1",
+   "input_per_mtok": 10.0,
+   "output_per_mtok": 50.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-fable-5-2": {
+   "name": "Claude Fable 5.2",
+   "input_per_mtok": 8.0,
+   "output_per_mtok": 40.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-haiku-4-5-20251001-v1:0": {
+   "name": "Claude Haiku 4.5",
+   "input_per_mtok": 1.0,
+   "output_per_mtok": 5.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-haiku-5-5": {
+   "name": "Claude Haiku 5.5",
+   "input_per_mtok": 0.1,
+   "output_per_mtok": 0.5,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-opus-4-5-20251101-v1:0": {
+   "name": "Claude Opus 4.5",
+   "input_per_mtok": 5.0,
+   "output_per_mtok": 25.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-opus-4-6-v1": {
+   "name": "Claude Opus 4.6",
+   "input_per_mtok": 5.0,
+   "output_per_mtok": 25.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-opus-4-7": {
+   "name": "Claude Opus 4.7",
+   "input_per_mtok": 5.0,
+   "output_per_mtok": 25.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-opus-4-8": {
+   "name": "Claude Opus 4.8",
+   "input_per_mtok": 5.0,
+   "output_per_mtok": 25.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-opus-5": {
+   "name": "Claude Opus 5",
+   "input_per_mtok": 5.0,
+   "output_per_mtok": 25.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-opus-5-5": {
+   "name": "Claude Opus 5.5",
+   "input_per_mtok": 4.0,
+   "output_per_mtok": 20.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-sonnet-4-5-20250929-v1:0": {
+   "name": "Claude Sonnet 4.5",
+   "input_per_mtok": 3.0,
+   "output_per_mtok": 15.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-sonnet-4-6": {
+   "name": "Claude Sonnet 4.6",
+   "input_per_mtok": 3.0,
+   "output_per_mtok": 15.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-sonnet-5": {
+   "name": "Claude Sonnet 5",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 10.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.anthropic.claude-sonnet-5-5": {
+   "name": "Claude Sonnet 5.5",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 10.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.moonshotai.kimi-k3": {
+   "name": "Kimi K3",
+   "input_per_mtok": 3.0,
+   "output_per_mtok": 15.0,
+   "scope": "global",
+   "match": "id"
+  },
+  "global.openai.gpt-5.4": {
+   "name": "OpenAI GPT-5.4",
+   "input_per_mtok": 2.75,
+   "output_per_mtok": 16.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "global.openai.gpt-5.5": {
+   "name": "OpenAI GPT-5.5",
+   "input_per_mtok": 5.5,
+   "output_per_mtok": 33.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "global.openai.gpt-5.6-luna": {
+   "name": "OpenAI GPT-5.6 Luna",
+   "input_per_mtok": 0.2,
+   "output_per_mtok": 1.2,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-5.6-sol": {
+   "name": "OpenAI GPT-5.6 Sol",
+   "input_per_mtok": 4.0,
+   "output_per_mtok": 20.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-5.6-terra": {
+   "name": "OpenAI GPT-5.6 Terra",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 12.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-6-astra": {
+   "name": "OpenAI GPT-6 Astra",
+   "input_per_mtok": 10.0,
+   "output_per_mtok": 50.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-6-luna": {
+   "name": "OpenAI GPT-6 Luna",
+   "input_per_mtok": 0.1,
+   "output_per_mtok": 0.5,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-6-sol": {
+   "name": "OpenAI GPT-6 Sol",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 10.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-6.1-sol": {
+   "name": "OpenAI GPT-6.1 Sol",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 10.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-6.1-terra": {
+   "name": "OpenAI GPT-6.1 Terra",
+   "input_per_mtok": 1.0,
+   "output_per_mtok": 5.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-6.2-astra": {
+   "name": "OpenAI GPT-6.2 Astra",
+   "input_per_mtok": 8.0,
+   "output_per_mtok": 40.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.openai.gpt-6.2-sol": {
+   "name": "OpenAI GPT-6.2 Sol",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 10.0,
+   "scope": "global",
+   "match": "name"
+  },
+  "global.xai.grok-4.7": {
+   "name": "Grok 4.7",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 6.0,
+   "scope": "global",
+   "match": "id"
+  },
+  "google.gemma-3-12b-it": {
+   "name": "Gemma 3 12B",
+   "input_per_mtok": 0.09,
+   "output_per_mtok": 0.29,
+   "scope": "regional",
+   "match": "id"
+  },
+  "google.gemma-3-27b-it": {
+   "name": "Gemma 3 27B",
+   "input_per_mtok": 0.23,
+   "output_per_mtok": 0.38,
+   "scope": "regional",
+   "match": "id"
+  },
+  "google.gemma-3-4b-it": {
+   "name": "Gemma 3 4B",
+   "input_per_mtok": 0.04,
+   "output_per_mtok": 0.08,
+   "scope": "regional",
+   "match": "id"
+  },
+  "minimax.minimax-m2": {
+   "name": "Minimax M2",
+   "input_per_mtok": 0.3,
+   "output_per_mtok": 1.2,
+   "scope": "regional",
+   "match": "id"
+  },
+  "minimax.minimax-m2.1": {
+   "name": "Minimax M2.1",
+   "input_per_mtok": 0.3,
+   "output_per_mtok": 1.2,
+   "scope": "regional",
+   "match": "id"
+  },
+  "minimax.minimax-m2.5": {
+   "name": "MiniMax M2.5",
+   "input_per_mtok": 0.3,
+   "output_per_mtok": 1.2,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.devstral-2-123b": {
+   "name": "Devstral",
+   "input_per_mtok": 0.4,
+   "output_per_mtok": 2.0,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.magistral-small-2509": {
+   "name": "Magistral Small 1.2",
+   "input_per_mtok": 0.5,
+   "output_per_mtok": 1.5,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.ministral-3-14b-instruct": {
+   "name": "Ministral 14B 3.0",
+   "input_per_mtok": 0.2,
+   "output_per_mtok": 0.2,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.ministral-3-3b-instruct": {
+   "name": "Ministral 3B 3.0",
+   "input_per_mtok": 0.1,
+   "output_per_mtok": 0.1,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.ministral-3-8b-instruct": {
+   "name": "Ministral 8B 3.0",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.15,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.mistral-large-3-675b-instruct": {
+   "name": "Mistral Large 3",
+   "input_per_mtok": 0.5,
+   "output_per_mtok": 1.5,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.voxtral-mini-3b-2507": {
+   "name": "Voxtral Mini 1.0",
+   "input_per_mtok": 0.04,
+   "output_per_mtok": 0.04,
+   "scope": "regional",
+   "match": "id"
+  },
+  "mistral.voxtral-small-24b-2507": {
+   "name": "Voxtral Small 1.0",
+   "input_per_mtok": 0.1,
+   "output_per_mtok": 0.3,
+   "scope": "regional",
+   "match": "id"
+  },
+  "moonshot.kimi-k2-thinking": {
+   "name": "Kimi K2 Thinking",
+   "input_per_mtok": 0.6,
+   "output_per_mtok": 2.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "moonshotai.kimi-k2.5": {
+   "name": "Kimi K2.5",
+   "input_per_mtok": 0.6,
+   "output_per_mtok": 3.0,
+   "scope": "regional",
+   "match": "id"
+  },
+  "nvidia.nemotron-nano-12b-v2": {
+   "name": "NVIDIA Nemotron Nano 2 VL",
+   "input_per_mtok": 0.2,
+   "output_per_mtok": 0.6,
+   "scope": "regional",
+   "match": "id"
+  },
+  "nvidia.nemotron-nano-3-30b": {
+   "name": "Nemotron Nano 3 30B",
+   "input_per_mtok": 0.06,
+   "output_per_mtok": 0.24,
+   "scope": "regional",
+   "match": "id"
+  },
+  "nvidia.nemotron-nano-9b-v2": {
+   "name": "NVIDIA Nemotron Nano 2",
+   "input_per_mtok": 0.06,
+   "output_per_mtok": 0.23,
+   "scope": "regional",
+   "match": "id"
+  },
+  "nvidia.nemotron-super-3-120b": {
+   "name": "NVIDIA Nemotron 3 Super 120B A12B",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.65,
+   "scope": "regional",
+   "match": "id"
+  },
+  "openai.gpt-oss-120b-1:0": {
+   "name": "gpt-oss-120b",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.6,
+   "scope": "regional",
+   "match": "name"
+  },
+  "openai.gpt-oss-20b-1:0": {
+   "name": "gpt-oss-20b",
+   "input_per_mtok": 0.07,
+   "output_per_mtok": 0.3,
+   "scope": "regional",
+   "match": "name"
+  },
+  "openai.gpt-oss-safeguard-120b": {
+   "name": "GPT OSS Safeguard 120B",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.6,
+   "scope": "regional",
+   "match": "id"
+  },
+  "openai.gpt-oss-safeguard-20b": {
+   "name": "GPT OSS Safeguard 20B",
+   "input_per_mtok": 0.07,
+   "output_per_mtok": 0.2,
+   "scope": "regional",
+   "match": "id"
+  },
+  "qwen.qwen3-32b-v1:0": {
+   "name": "Qwen3 32B",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.6,
+   "scope": "regional",
+   "match": "id"
+  },
+  "qwen.qwen3-coder-30b-a3b-v1:0": {
+   "name": "Qwen3 Coder 30B A3B",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.6,
+   "scope": "regional",
+   "match": "name"
+  },
+  "qwen.qwen3-coder-next": {
+   "name": "Qwen3 Coder Next",
+   "input_per_mtok": 0.5,
+   "output_per_mtok": 1.2,
+   "scope": "regional",
+   "match": "id"
+  },
+  "qwen.qwen3-next-80b-a3b": {
+   "name": "Qwen3 Next 80B A3B",
+   "input_per_mtok": 0.14,
+   "output_per_mtok": 1.2,
+   "scope": "regional",
+   "match": "name"
+  },
+  "qwen.qwen3-vl-235b-a22b": {
+   "name": "Qwen3 VL 235B A22B",
+   "input_per_mtok": 0.53,
+   "output_per_mtok": 2.66,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.amazon.nova-2-lite-v1:0": {
+   "name": "Nova 2.0 Lite",
+   "input_per_mtok": 0.33,
+   "output_per_mtok": 2.75,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.amazon.nova-lite-v1:0": {
+   "name": "Nova Lite",
+   "input_per_mtok": 0.06,
+   "output_per_mtok": 0.24,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.amazon.nova-micro-v1:0": {
+   "name": "Nova Micro",
+   "input_per_mtok": 0.035,
+   "output_per_mtok": 0.14,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.amazon.nova-premier-v1:0": {
+   "name": "Nova Premier",
+   "input_per_mtok": 2.5,
+   "output_per_mtok": 12.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.amazon.nova-pro-v1:0": {
+   "name": "Nova Pro",
+   "input_per_mtok": 0.8,
+   "output_per_mtok": 3.2,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-3-haiku-20240307-v1:0": {
+   "name": "Claude 3 Haiku",
+   "input_per_mtok": 0.25,
+   "output_per_mtok": 1.25,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-3-sonnet-20240229-v1:0": {
+   "name": "Claude 3 Sonnet",
+   "input_per_mtok": 3.0,
+   "output_per_mtok": 15.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-fable-5": {
+   "name": "Claude Fable 5",
+   "input_per_mtok": 11.0,
+   "output_per_mtok": 55.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-fable-5-1": {
+   "name": "Claude Fable 5.1",
+   "input_per_mtok": 11.0,
+   "output_per_mtok": 55.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-fable-5-2": {
+   "name": "Claude Fable 5.2",
+   "input_per_mtok": 8.8,
+   "output_per_mtok": 44.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-haiku-4-5-20251001-v1:0": {
+   "name": "Claude Haiku 4.5",
+   "input_per_mtok": 1.1,
+   "output_per_mtok": 5.5,
+   "scope": "regional",
+   "match": "id"
+  },
+  "us.anthropic.claude-haiku-5-5": {
+   "name": "Claude Haiku 5.5",
+   "input_per_mtok": 0.11,
+   "output_per_mtok": 0.55,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-opus-4-1-20250805-v1:0": {
+   "name": "Claude Opus 4.1",
+   "input_per_mtok": 15.0,
+   "output_per_mtok": 75.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-opus-4-5-20251101-v1:0": {
+   "name": "Claude Opus 4.5",
+   "input_per_mtok": 5.5,
+   "output_per_mtok": 27.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-opus-4-6-v1": {
+   "name": "Claude Opus 4.6",
+   "input_per_mtok": 5.5,
+   "output_per_mtok": 27.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-opus-4-7": {
+   "name": "Claude Opus 4.7",
+   "input_per_mtok": 5.5,
+   "output_per_mtok": 27.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-opus-4-8": {
+   "name": "Claude Opus 4.8",
+   "input_per_mtok": 5.5,
+   "output_per_mtok": 27.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-opus-5": {
+   "name": "Claude Opus 5",
+   "input_per_mtok": 5.5,
+   "output_per_mtok": 27.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-opus-5-5": {
+   "name": "Claude Opus 5.5",
+   "input_per_mtok": 4.4,
+   "output_per_mtok": 22.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-sonnet-4-5-20250929-v1:0": {
+   "name": "Claude Sonnet 4.5",
+   "input_per_mtok": 3.3,
+   "output_per_mtok": 16.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-sonnet-4-6": {
+   "name": "Claude Sonnet 4.6",
+   "input_per_mtok": 3.3,
+   "output_per_mtok": 16.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-sonnet-5": {
+   "name": "Claude Sonnet 5",
+   "input_per_mtok": 2.2,
+   "output_per_mtok": 11.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.anthropic.claude-sonnet-5-5": {
+   "name": "Claude Sonnet 5.5",
+   "input_per_mtok": 2.2,
+   "output_per_mtok": 11.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.deepseek.r1-v1:0": {
+   "name": "R1",
+   "input_per_mtok": 1.35,
+   "output_per_mtok": 5.4,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama3-1-70b-instruct-v1:0": {
+   "name": "Llama 3.1 70B",
+   "input_per_mtok": 0.72,
+   "output_per_mtok": 0.72,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama3-1-8b-instruct-v1:0": {
+   "name": "Llama 3.1 8B",
+   "input_per_mtok": 0.22,
+   "output_per_mtok": 0.22,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama3-2-11b-instruct-v1:0": {
+   "name": "Llama 3.2 11B",
+   "input_per_mtok": 0.16,
+   "output_per_mtok": 0.16,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama3-2-1b-instruct-v1:0": {
+   "name": "Llama 3.2 1B",
+   "input_per_mtok": 0.1,
+   "output_per_mtok": 0.1,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama3-2-3b-instruct-v1:0": {
+   "name": "Llama 3.2 3B",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.15,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama3-2-90b-instruct-v1:0": {
+   "name": "Llama 3.2 90B",
+   "input_per_mtok": 0.72,
+   "output_per_mtok": 0.72,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama3-3-70b-instruct-v1:0": {
+   "name": "Llama 3.3 70B",
+   "input_per_mtok": 0.72,
+   "output_per_mtok": 0.72,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama4-maverick-17b-instruct-v1:0": {
+   "name": "Llama 4 Maverick 17B",
+   "input_per_mtok": 0.24,
+   "output_per_mtok": 0.97,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.meta.llama4-scout-17b-instruct-v1:0": {
+   "name": "Llama 4 Scout 17B",
+   "input_per_mtok": 0.17,
+   "output_per_mtok": 0.66,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.mistral.pixtral-large-2502-v1:0": {
+   "name": "Pixtral Large 25.02",
+   "input_per_mtok": 2.0,
+   "output_per_mtok": 6.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.moonshotai.kimi-k3": {
+   "name": "Kimi K3",
+   "input_per_mtok": 3.3,
+   "output_per_mtok": 16.5,
+   "scope": "regional",
+   "match": "id"
+  },
+  "us.openai.gpt-5.4": {
+   "name": "OpenAI GPT-5.4",
+   "input_per_mtok": 2.75,
+   "output_per_mtok": 16.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-5.5": {
+   "name": "OpenAI GPT-5.5",
+   "input_per_mtok": 5.5,
+   "output_per_mtok": 33.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-5.6-luna": {
+   "name": "OpenAI GPT-5.6 Luna",
+   "input_per_mtok": 0.22,
+   "output_per_mtok": 1.32,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-5.6-sol": {
+   "name": "OpenAI GPT-5.6 Sol",
+   "input_per_mtok": 4.4,
+   "output_per_mtok": 22.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-5.6-terra": {
+   "name": "OpenAI GPT-5.6 Terra",
+   "input_per_mtok": 2.2,
+   "output_per_mtok": 13.2,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-6-astra": {
+   "name": "OpenAI GPT-6 Astra",
+   "input_per_mtok": 11.0,
+   "output_per_mtok": 55.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-6-luna": {
+   "name": "OpenAI GPT-6 Luna",
+   "input_per_mtok": 0.11,
+   "output_per_mtok": 0.55,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-6-sol": {
+   "name": "OpenAI GPT-6 Sol",
+   "input_per_mtok": 2.2,
+   "output_per_mtok": 11.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-6.1-sol": {
+   "name": "OpenAI GPT-6.1 Sol",
+   "input_per_mtok": 2.2,
+   "output_per_mtok": 11.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-6.1-terra": {
+   "name": "OpenAI GPT-6.1 Terra",
+   "input_per_mtok": 1.1,
+   "output_per_mtok": 5.5,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-6.2-astra": {
+   "name": "OpenAI GPT-6.2 Astra",
+   "input_per_mtok": 8.8,
+   "output_per_mtok": 44.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.openai.gpt-6.2-sol": {
+   "name": "OpenAI GPT-6.2 Sol",
+   "input_per_mtok": 2.2,
+   "output_per_mtok": 11.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.writer.palmyra-x4-v1:0": {
+   "name": "Palmyra X4",
+   "input_per_mtok": 2.5,
+   "output_per_mtok": 10.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.writer.palmyra-x5-v1:0": {
+   "name": "Palmyra X5",
+   "input_per_mtok": 0.6,
+   "output_per_mtok": 6.0,
+   "scope": "regional",
+   "match": "name"
+  },
+  "us.xai.grok-4.7": {
+   "name": "Grok 4.7",
+   "input_per_mtok": 2.2,
+   "output_per_mtok": 6.6,
+   "scope": "regional",
+   "match": "id"
+  },
+  "writer.palmyra-vision-7b": {
+   "name": "Writer Palmyra Vision 7B",
+   "input_per_mtok": 0.15,
+   "output_per_mtok": 0.6,
+   "scope": "regional",
+   "match": "id"
+  },
+  "zai.glm-4.7": {
+   "name": "GLM 4.7",
+   "input_per_mtok": 0.6,
+   "output_per_mtok": 2.2,
+   "scope": "regional",
+   "match": "id"
+  },
+  "zai.glm-4.7-flash": {
+   "name": "GLM 4.7 Flash",
+   "input_per_mtok": 0.07,
+   "output_per_mtok": 0.4,
+   "scope": "regional",
+   "match": "id"
+  },
+  "zai.glm-5": {
+   "name": "GLM 5",
+   "input_per_mtok": 1.0,
+   "output_per_mtok": 3.2,
+   "scope": "regional",
+   "match": "name"
+  }
+ },
+ "unmatched": [
+  "cohere.rerank-v3-5:0",
+  "global.cohere.embed-v4:0",
+  "global.moonshotai.kimi-k3.1",
+  "global.twelvelabs.pegasus-1-2-v1:0",
+  "global.twelvelabs.pegasus-1-5-v1:0",
+  "global.xai.grok-4.6",
+  "global.zai.glm-5.3",
+  "mistral.mistral-large-2402-v1:0",
+  "mistral.mistral-small-2402-v1:0",
+  "us.cohere.embed-v4:0",
+  "us.moonshotai.kimi-k3.1",
+  "us.stability.stable-conservative-upscale-v1:0",
+  "us.stability.stable-creative-upscale-v1:0",
+  "us.stability.stable-fast-upscale-v1:0",
+  "us.stability.stable-image-control-sketch-v1:0",
+  "us.stability.stable-image-control-structure-v1:0",
+  "us.stability.stable-image-erase-object-v1:0",
+  "us.stability.stable-image-inpaint-v1:0",
+  "us.stability.stable-image-remove-background-v1:0",
+  "us.stability.stable-image-search-recolor-v1:0",
+  "us.stability.stable-image-search-replace-v1:0",
+  "us.stability.stable-image-style-guide-v1:0",
+  "us.stability.stable-outpaint-v1:0",
+  "us.stability.stable-style-transfer-v1:0",
+  "us.twelvelabs.marengo-embed-2-7-v1:0",
+  "us.twelvelabs.marengo-embed-3-0-v1:0",
+  "us.twelvelabs.pegasus-1-2-v1:0",
+  "us.twelvelabs.pegasus-1-5-v1:0",
+  "us.xai.grok-4.6",
+  "us.zai.glm-5.3"
+ ]
+}

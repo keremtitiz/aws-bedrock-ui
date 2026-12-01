@@ -23,6 +23,8 @@ services:
       - ./certs/server.crt:/certs/server.crt:ro
       - ./certs/server.key:/certs/server.key:ro
       - ./certs/ca.crt:/certs/ca.crt:ro
+      # Bedrock fiyat listesi (python -m app.prices update ile güncellenir, bu yüzden yazılabilir)
+      - ./pricing:/pricing
       # ~/.aws profili kullanmak isterseniz açın ve .env içinde AWS_PROFILE ayarlayın:
       # - ~/.aws:/home/appuser/.aws:ro
 
@@ -47,6 +49,7 @@ services:
       - ./certs/server.crt:/certs/server.crt:ro
       - ./certs/server.key:/certs/server.key:ro
       - ./certs/ca.crt:/certs/ca.crt:ro
+      - ./pricing:/pricing:ro
       # ~/.aws profili için:
       # - ~/.aws:/var/www/.aws:ro
 

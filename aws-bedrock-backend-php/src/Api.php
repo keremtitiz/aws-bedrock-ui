@@ -75,6 +75,14 @@ final class Api
         Http::html(self::STATIC_DIR . '/index.html');
     }
 
+    public static function costsPage(): never
+    {
+        if (!Auth::sessionUser()) {
+            self::loginRedirect('/costs');
+        }
+        Http::html(self::STATIC_DIR . '/costs.html');
+    }
+
     public static function loginPage(): never
     {
         if (Auth::sessionUser()) {
@@ -135,7 +143,8 @@ final class Api
 
     public static function me(): never
     {
-        Http::json(['username' => Auth::require()]);
+        // session_id: maliyet sayfasında "bu oturum"u işaretlemek için (çerez değil, hash öneki)
+        Http::json(['username' => Auth::require(), 'session_id' => Auth::sessionRef()]);
     }
 
     // ------------------------------------------------------------ modeller / geçmiş
@@ -199,6 +208,50 @@ final class Api
         Http::json(Db::listQueries(Http::queryString('q'), Http::queryInt('limit', 500, 5000)));
     }
 
+    // ------------------------------------------------------------ maliyet
+    private static function queryFloat(string $name): ?float
+    {
+        if (!isset($_GET[$name]) || $_GET[$name] === '') {
+            return null;
+        }
+        $v = filter_var($_GET[$name], FILTER_VALIDATE_FLOAT);
+        if ($v === false) {
+            Http::error(422, "'$name' sayı olmalı (Unix zaman damgası).");
+        }
+        return (float) $v;
+    }
+
+    public static function costs(): never
+    {
+        Auth::require();
+        Http::json(Costs::report(self::queryFloat('from'), self::queryFloat('to')));
+    }
+
+    public static function prices(): never
+    {
+        Auth::require();
+        Http::json(Costs::priceTable());
+    }
+
+    public static function updatePrice(): never
+    {
+        Auth::require();
+        $b = Http::body();
+        $modelId = self::str($b, 'model_id', true, 300, 1);
+        $in = self::num($b, 'input_per_mtok', 0, 100_000);
+        $out = self::num($b, 'output_per_mtok', 0, 100_000);
+        if ($in === null && $out === null) {
+            Db::deletePriceOverride($modelId);
+            Http::json(['model_id' => $modelId, 'override' => null]);
+        }
+        if ($in === null || $out === null) {
+            Http::error(422, 'Giriş ve çıkış fiyatı birlikte verilmeli.');
+        }
+        Db::setPriceOverride($modelId, (float) $in, (float) $out);
+        $table = Costs::priceTable();
+        Http::json(['model_id' => $modelId, 'override' => $table['overrides']->$modelId]);
+    }
+
     // ------------------------------------------------------------ sohbet
     public static function chat(): never
     {
@@ -238,13 +291,14 @@ final class Api
         $req = Bedrock::buildRequest($modelId, $messages, $system, $maxTokens ?? self::defaultMaxTokens(), $temperature, $topP);
 
         set_time_limit(0);
+        $sessionRef = Auth::sessionRef();
         if (!$stream) {
-            self::chatJson($cid, $modelId, $req);
+            self::chatJson($cid, $modelId, $req, $sessionRef);
         }
-        self::chatStream($cid, $conv['title'], $modelId, $req);
+        self::chatStream($cid, $conv['title'], $modelId, $req, $sessionRef);
     }
 
-    private static function chatJson(string $cid, string $modelId, array $req): never
+    private static function chatJson(string $cid, string $modelId, array $req, ?string $sessionRef): never
     {
         $started = microtime(true);
         try {
@@ -257,6 +311,7 @@ final class Api
         $latency = $r['latency_ms'] ?: (int) ((microtime(true) - $started) * 1000);
         $mid = Db::addMessage($cid, 'assistant', $r['text'], [
             'model_id' => $modelId,
+            'auth_session' => $sessionRef,
             'input_tokens' => $r['input_tokens'],
             'output_tokens' => $r['output_tokens'],
             'latency_ms' => $latency,
@@ -274,7 +329,7 @@ final class Api
         ]);
     }
 
-    private static function chatStream(string $cid, string $title, string $modelId, array $req): never
+    private static function chatStream(string $cid, string $title, string $modelId, array $req, ?string $sessionRef): never
     {
         header('Content-Type: text/event-stream; charset=utf-8');
         header('Cache-Control: no-cache');
@@ -325,6 +380,7 @@ final class Api
         $latency = ($usage['latency_ms'] ?? null) ?: (int) ((microtime(true) - $started) * 1000);
         $mid = Db::addMessage($cid, 'assistant', $text, [
             'model_id' => $modelId,
+            'auth_session' => $sessionRef,
             'input_tokens' => $usage['input_tokens'] ?? null,
             'output_tokens' => $usage['output_tokens'] ?? null,
             'latency_ms' => $latency,

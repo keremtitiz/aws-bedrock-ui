@@ -38,6 +38,43 @@ CREATE TABLE IF NOT EXISTS sessions (
     ip          TEXT,
     user_agent  TEXT
 );
+-- Her Bedrock çağrısının token kaydı. Konuşma silinse de kalır (maliyet geçmişi kaybolmasın).
+CREATE TABLE IF NOT EXISTS usage_log (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    message_id      INTEGER UNIQUE,
+    conversation_id TEXT,
+    model_id        TEXT NOT NULL,
+    input_tokens    INTEGER NOT NULL DEFAULT 0,
+    output_tokens   INTEGER NOT NULL DEFAULT 0,
+    auth_session    TEXT,                    -- giriş oturumu kimliği (token hash'inin ilk 16 hanesi) | 'api-key' | NULL
+    created_at      REAL NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_usage_time ON usage_log(created_at);
+-- Giriş oturumlarının kalıcı kaydı (sessions tablosu çıkışta/süre dolunca temizlenir, bu tablo temizlenmez)
+CREATE TABLE IF NOT EXISTS auth_session_log (
+    id          TEXT PRIMARY KEY,
+    username    TEXT,
+    ip          TEXT,
+    user_agent  TEXT,
+    started_at  REAL NOT NULL
+);
+-- Arayüzden elle girilen fiyatlar (USD / 1M token); AWS fiyat listesinin önüne geçer
+CREATE TABLE IF NOT EXISTS model_prices (
+    model_id        TEXT PRIMARY KEY,
+    input_per_mtok  REAL NOT NULL,
+    output_per_mtok REAL NOT NULL,
+    updated_at      REAL NOT NULL
+);
+"""
+
+# Eski kayıtları yeni tablolara aktarır; her açılışta güvenle tekrar çalışabilir (INSERT OR IGNORE).
+BACKFILL = """
+INSERT OR IGNORE INTO usage_log (message_id, conversation_id, model_id, input_tokens, output_tokens, auth_session, created_at)
+    SELECT id, conversation_id, model_id, COALESCE(input_tokens, 0), COALESCE(output_tokens, 0), NULL, created_at
+    FROM messages
+    WHERE role = 'assistant' AND model_id IS NOT NULL AND (input_tokens IS NOT NULL OR output_tokens IS NOT NULL);
+INSERT OR IGNORE INTO auth_session_log (id, username, ip, user_agent, started_at)
+    SELECT substr(token_hash, 1, 16), username, ip, user_agent, created_at FROM sessions;
 """
 
 
@@ -63,6 +100,7 @@ def init_db() -> None:
     os.makedirs(os.path.dirname(DB_PATH) or ".", exist_ok=True)
     with get_conn() as c:
         c.executescript(SCHEMA)
+        c.executescript(BACKFILL)
 
 
 def create_conversation(title: str, model_id: str | None, system_prompt: str | None) -> dict:
@@ -147,7 +185,17 @@ def add_message(cid: str, role: str, content: str, **meta) -> int:
             ),
         )
         c.execute("UPDATE conversations SET updated_at = ? WHERE id = ?", (now, cid))
-        return cur.lastrowid
+        mid = cur.lastrowid
+        if role == "assistant" and meta.get("model_id") and (
+            meta.get("input_tokens") is not None or meta.get("output_tokens") is not None
+        ):
+            c.execute(
+                "INSERT INTO usage_log (message_id, conversation_id, model_id, input_tokens, output_tokens,"
+                " auth_session, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (mid, cid, meta["model_id"], meta.get("input_tokens") or 0, meta.get("output_tokens") or 0,
+                 meta.get("auth_session"), now),
+            )
+        return mid
 
 
 def list_queries(q: str | None = None, limit: int = 500) -> list[dict]:
@@ -177,6 +225,10 @@ def create_session(token_hash: str, username: str, expires_at: float, ip: str | 
             " VALUES (?, ?, ?, ?, ?, ?)",
             (token_hash, username, now, expires_at, ip, (user_agent or "")[:300]),
         )
+        c.execute(
+            "INSERT OR IGNORE INTO auth_session_log (id, username, ip, user_agent, started_at) VALUES (?, ?, ?, ?, ?)",
+            (token_hash[:16], username, ip, (user_agent or "")[:300], now),
+        )
 
 
 def get_session(token_hash: str) -> dict | None:
@@ -190,3 +242,43 @@ def get_session(token_hash: str) -> dict | None:
 def delete_session(token_hash: str) -> None:
     with get_conn() as c:
         c.execute("DELETE FROM sessions WHERE token_hash = ?", (token_hash,))
+
+
+# ---------------------------------------------------------------- maliyet
+def usage_rows(start: float | None, end: float | None) -> list[dict]:
+    sql = """
+        SELECT u.id, u.conversation_id, u.model_id, u.input_tokens, u.output_tokens, u.auth_session, u.created_at,
+               c.title AS conversation_title,
+               s.username AS session_username, s.ip AS session_ip, s.user_agent AS session_user_agent,
+               s.started_at AS session_started_at
+        FROM usage_log u
+        LEFT JOIN conversations c ON c.id = u.conversation_id
+        LEFT JOIN auth_session_log s ON s.id = u.auth_session
+        WHERE (? IS NULL OR u.created_at >= ?) AND (? IS NULL OR u.created_at < ?)
+        ORDER BY u.created_at, u.id
+    """
+    with get_conn() as c:
+        return [dict(r) for r in c.execute(sql, (start, start, end, end)).fetchall()]
+
+
+def price_overrides() -> dict:
+    with get_conn() as c:
+        return {
+            r["model_id"]: dict(r)
+            for r in c.execute("SELECT * FROM model_prices ORDER BY model_id").fetchall()
+        }
+
+
+def set_price_override(model_id: str, input_per_mtok: float, output_per_mtok: float) -> None:
+    with get_conn() as c:
+        c.execute(
+            "INSERT INTO model_prices (model_id, input_per_mtok, output_per_mtok, updated_at) VALUES (?, ?, ?, ?)"
+            " ON CONFLICT(model_id) DO UPDATE SET input_per_mtok = excluded.input_per_mtok,"
+            " output_per_mtok = excluded.output_per_mtok, updated_at = excluded.updated_at",
+            (model_id, input_per_mtok, output_per_mtok, time.time()),
+        )
+
+
+def delete_price_override(model_id: str) -> None:
+    with get_conn() as c:
+        c.execute("DELETE FROM model_prices WHERE model_id = ?", (model_id,))

@@ -51,6 +51,41 @@ final class Db
             ts  REAL NOT NULL
         );
         CREATE INDEX IF NOT EXISTS idx_login_failures ON login_failures(ip, ts);
+        -- Her Bedrock çağrısının token kaydı. Konuşma silinse de kalır (maliyet geçmişi kaybolmasın).
+        CREATE TABLE IF NOT EXISTS usage_log (
+            id              INTEGER PRIMARY KEY AUTOINCREMENT,
+            message_id      INTEGER UNIQUE,
+            conversation_id TEXT,
+            model_id        TEXT NOT NULL,
+            input_tokens    INTEGER NOT NULL DEFAULT 0,
+            output_tokens   INTEGER NOT NULL DEFAULT 0,
+            auth_session    TEXT,
+            created_at      REAL NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_usage_time ON usage_log(created_at);
+        CREATE TABLE IF NOT EXISTS auth_session_log (
+            id          TEXT PRIMARY KEY,
+            username    TEXT,
+            ip          TEXT,
+            user_agent  TEXT,
+            started_at  REAL NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS model_prices (
+            model_id        TEXT PRIMARY KEY,
+            input_per_mtok  REAL NOT NULL,
+            output_per_mtok REAL NOT NULL,
+            updated_at      REAL NOT NULL
+        );
+        SQL;
+
+    // Eski kayıtları yeni tablolara aktarır (Python sürümüyle aynı); tekrar çalışması güvenlidir.
+    private const BACKFILL = <<<'SQL'
+        INSERT OR IGNORE INTO usage_log (message_id, conversation_id, model_id, input_tokens, output_tokens, auth_session, created_at)
+            SELECT id, conversation_id, model_id, COALESCE(input_tokens, 0), COALESCE(output_tokens, 0), NULL, created_at
+            FROM messages
+            WHERE role = 'assistant' AND model_id IS NOT NULL AND (input_tokens IS NOT NULL OR output_tokens IS NOT NULL);
+        INSERT OR IGNORE INTO auth_session_log (id, username, ip, user_agent, started_at)
+            SELECT substr(token_hash, 1, 16), username, ip, user_agent, created_at FROM sessions;
         SQL;
 
     public static function pdo(): PDO
@@ -69,6 +104,12 @@ final class Db
             $pdo->exec('PRAGMA foreign_keys = ON');
             $pdo->exec('PRAGMA journal_mode = WAL');
             $pdo->exec(self::SCHEMA);
+            // PHP'de kalıcı süreç yok: aktarımı her istekte değil, container başına bir kez çalıştır
+            $marker = sys_get_temp_dir() . '/bc_backfill_' . md5($path . filemtime(__FILE__));
+            if (!is_file($marker)) {
+                $pdo->exec(self::BACKFILL);
+                @touch($marker);
+            }
             self::$pdo = $pdo;
         }
         return self::$pdo;
@@ -163,6 +204,16 @@ final class Db
         ]);
         $id = (int) $pdo->lastInsertId();
         $pdo->prepare('UPDATE conversations SET updated_at = ? WHERE id = ?')->execute([$now, $cid]);
+        if ($role === 'assistant' && !empty($meta['model_id'])
+            && (($meta['input_tokens'] ?? null) !== null || ($meta['output_tokens'] ?? null) !== null)) {
+            $pdo->prepare(
+                'INSERT INTO usage_log (message_id, conversation_id, model_id, input_tokens, output_tokens, auth_session, created_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)'
+            )->execute([
+                $id, $cid, $meta['model_id'], (int) ($meta['input_tokens'] ?? 0), (int) ($meta['output_tokens'] ?? 0),
+                $meta['auth_session'] ?? null, $now,
+            ]);
+        }
         return $id;
     }
 
@@ -192,6 +243,9 @@ final class Db
         $pdo->prepare(
             'INSERT INTO sessions (token_hash, username, created_at, expires_at, ip, user_agent) VALUES (?, ?, ?, ?, ?, ?)'
         )->execute([$tokenHash, $username, $now, $expiresAt, $ip, mb_substr($ua ?? '', 0, 300)]);
+        $pdo->prepare(
+            'INSERT OR IGNORE INTO auth_session_log (id, username, ip, user_agent, started_at) VALUES (?, ?, ?, ?, ?)'
+        )->execute([substr($tokenHash, 0, 16), $username, $ip, mb_substr($ua ?? '', 0, 300), $now]);
     }
 
     public static function getSession(string $tokenHash): ?array
@@ -226,5 +280,46 @@ final class Db
     public static function clearFailures(string $ip): void
     {
         self::pdo()->prepare('DELETE FROM login_failures WHERE ip = ?')->execute([$ip]);
+    }
+
+    // ------------------------------------------------------------ maliyet
+    public static function usageRows(?float $start, ?float $end): array
+    {
+        $st = self::pdo()->prepare(
+            'SELECT u.id, u.conversation_id, u.model_id, u.input_tokens, u.output_tokens, u.auth_session, u.created_at,
+                    c.title AS conversation_title,
+                    s.username AS session_username, s.ip AS session_ip, s.user_agent AS session_user_agent,
+                    s.started_at AS session_started_at
+             FROM usage_log u
+             LEFT JOIN conversations c ON c.id = u.conversation_id
+             LEFT JOIN auth_session_log s ON s.id = u.auth_session
+             WHERE (? IS NULL OR u.created_at >= ?) AND (? IS NULL OR u.created_at < ?)
+             ORDER BY u.created_at, u.id'
+        );
+        $st->execute([$start, $start, $end, $end]);
+        return $st->fetchAll();
+    }
+
+    public static function priceOverrides(): array
+    {
+        $out = [];
+        foreach (self::pdo()->query('SELECT * FROM model_prices ORDER BY model_id')->fetchAll() as $r) {
+            $out[$r['model_id']] = $r;
+        }
+        return $out;
+    }
+
+    public static function setPriceOverride(string $modelId, float $input, float $output): void
+    {
+        self::pdo()->prepare(
+            'INSERT INTO model_prices (model_id, input_per_mtok, output_per_mtok, updated_at) VALUES (?, ?, ?, ?)
+             ON CONFLICT(model_id) DO UPDATE SET input_per_mtok = excluded.input_per_mtok,
+             output_per_mtok = excluded.output_per_mtok, updated_at = excluded.updated_at'
+        )->execute([$modelId, $input, $output, self::now()]);
+    }
+
+    public static function deletePriceOverride(string $modelId): void
+    {
+        self::pdo()->prepare('DELETE FROM model_prices WHERE model_id = ?')->execute([$modelId]);
     }
 }

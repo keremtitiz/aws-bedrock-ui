@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Maliyet · aws-bedrock</title>
+  <link rel="stylesheet" href="/static/style.css?v=7" />
+  <script src="/static/costs.js?v=7" defer></script>
+</head>
+<body class="costs-page">
+  <header class="costs-top">
+    <a href="/" class="back">← Sohbete dön</a>
+    <h1>Maliyet</h1>
+    <span class="user">👤 <span id="whoami"></span></span>
+  </header>
+
+  <main class="costs-main">
+    <!-- Filtreler: tek satır, her şeyin üstünde; aşağıdaki her şeyi kapsar -->
+    <div class="filters" role="toolbar" aria-label="Filtreler">
+      <div class="seg" id="ranges" role="radiogroup" aria-label="Tarih aralığı">
+        <button type="button" data-range="today" role="radio">Bugün</button>
+        <button type="button" data-range="7d" role="radio">Son 7 gün</button>
+        <button type="button" data-range="30d" role="radio">Son 30 gün</button>
+        <button type="button" data-range="month" role="radio">Bu ay</button>
+        <button type="button" data-range="all" role="radio">Tümü</button>
+      </div>
+      <label class="rate">1 USD =
+        <input id="rate" type="number" min="0" step="0.01" placeholder="kur" inputmode="decimal" /> TL
+      </label>
+    </div>
+
+    <div id="content">
+      <section class="kpis" aria-label="Özet">
+        <div class="hero">
+          <div class="label">Tahmini toplam maliyet</div>
+          <div class="value" id="kTotal">–</div>
+          <div class="sub" id="kTotalTry"></div>
+        </div>
+        <div class="tile"><div class="label">Sorgu</div><div class="value" id="kRequests">–</div></div>
+        <div class="tile"><div class="label">Giriş token</div><div class="value" id="kIn">–</div></div>
+        <div class="tile"><div class="label">Çıkış token</div><div class="value" id="kOut">–</div></div>
+        <div class="tile" id="kUnpricedTile">
+          <div class="label">Fiyatı bilinmeyen sorgu</div>
+          <div class="value" id="kUnpriced">–</div>
+          <div class="status" id="kUnpricedStatus" hidden>⚠ Fiyat girilmeli</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Günlük maliyet <span class="muted">(UTC, USD)</span></h2>
+        <div id="chart" class="chart" aria-label="Günlük maliyet grafiği"></div>
+        <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+        <details>
+          <summary>Tablo görünümü</summary>
+          <table class="data" id="dayTable"></table>
+        </details>
+      </section>
+
+      <section class="card">
+        <h2>Oturumlar</h2>
+        <p class="muted">Her giriş ayrı bir oturumdur; API anahtarıyla yapılan istekler ayrı satırda toplanır.</p>
+        <div class="scroll"><table class="data" id="sessionTable"></table></div>
+      </section>
+
+      <section class="card">
+        <h2>Konuşmalar</h2>
+        <div class="scroll"><table class="data" id="convTable"></table></div>
+      </section>
+
+      <section class="card">
+        <h2>Modeller ve fiyatlar <span class="muted">(USD / 1M token)</span></h2>
+        <div class="scroll"><table class="data" id="modelTable"></table></div>
+        <details id="priceListBox">
+          <summary>Tüm fiyat listesi</summary>
+          <p class="muted" id="priceMeta"></p>
+          <input id="priceFilter" type="search" placeholder="Model ara…" />
+          <div class="scroll tall"><table class="data" id="priceTable"></table></div>
+        </details>
+      </section>
+
+      <p class="note" id="note"></p>
+    </div>
+  </main>
+</body>
+</html>
